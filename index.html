@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MealMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap"
+            rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles/main.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="app__header">
+    <h1>MealMate</h1>
+    <p>Rezepte planen und den Einkauf vorbereiten</p>
+</header>
+
+<main class="app__layout">
+    <section class="panel">
+        <h2>Rezepte</h2>
+
+        <form id="recipe-form" class="form">
+            <label for="recipe-title">Titel</label>
+            <input id="recipe-title" name="title" type="text" required>
+
+            <label for="preparation-time">Zubereitungszeit in Minuten</label>
+            <input id="preparation-time" name="preparationTime"
+                   type="number" min="1" required>
+
+            <label for="portions">Portionen</label>
+            <input id="portions" name="portions" type="number" min="1" required>
+
+            <label for="difficulty">Schwierigkeit</label>
+            <select id="difficulty" name="difficulty" required>
+                <option value="">Bitte auswählen</option>
+                <option value="einfach">Einfach</option>
+                <option value="mittel">Mittel</option>
+                <option value="schwer">Schwer</option>
+            </select>
+
+            <label for="description">Zubereitung</label>
+            <textarea id="description" name="description" required></textarea>
+
+            <label for="recipe-status">Status</label>
+            <select id="recipe-status" name="status">
+                <option value="Entwurf">Entwurf</option>
+                <option value="Veröffentlicht">Veröffentlicht</option>
+            </select>
+
+            <fieldset>
+                <legend>Zutaten und Mengen</legend>
+                <div id="recipe-ingredient-options"></div>
+            </fieldset>
+
+            <p id="recipe-error" role="alert" hidden>
+                Bitte prüfe die Rezeptdaten und trage bei ausgewählten Zutaten eine Menge ein.
+            </p>
+            <button type="submit">Rezept speichern</button>
+            <button id="cancel-recipe-edit" type="button" hidden>
+                Bearbeitung abbrechen
+            </button>
+        </form>
+
+        <div class="recipe-filter">
+            <label for="recipe-status-filter">Status filtern</label>
+            <select id="recipe-status-filter">
+                <option value="">Alle Status</option>
+                <option value="Entwurf">Entwurf</option>
+                <option value="Veröffentlicht">Veröffentlicht</option>
+            </select>
+
+            <label for="recipe-ingredient-filter">Nach Zutat filtern</label>
+            <select id="recipe-ingredient-filter">
+                <option value="">Alle Zutaten</option>
+            </select>
+
+            <label for="recipe-title-search">Titel suchen</label>
+            <input
+                    id="recipe-title-search"
+                    type="search"
+                    placeholder="Rezepttitel eingeben"
+            >
+
+            <label for="recipe-sort">Sortieren nach</label>
+            <select id="recipe-sort">
+                <option value="title">Titel</option>
+                <option value="preparationTime">Zubereitungszeit</option>
+            </select>
+        </div>
+
+        <recipe-list></recipe-list>
+
+    </section>
+
+    <section class="panel">
+        <h2>Zutaten</h2>
+
+        <form id="ingredient-form" class="form">
+            <label for="ingredient-name">Name</label>
+            <input id="ingredient-name" name="name" type="text" required>
+
+            <label for="ingredient-unit">Einheit</label>
+            <select id="ingredient-unit" name="unit" required>
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+                <option value="Stk.">Stk.</option>
+                <option value="EL">EL</option>
+                <option value="TL">TL</option>
+            </select>
+
+            <label for="ingredient-category">Kategorie</label>
+            <input id="ingredient-category" name="category" type="text" required>
+
+            <button type="submit">Zutat speichern</button>
+            <button id="cancel-ingredient-edit" type="button" hidden>
+                Bearbeitung abbrechen
+            </button>
+        </form>
+
+        <p id="ingredient-error" role="alert" hidden></p>
+        <ingredient-list></ingredient-list>
+    </section>
+
+    <section class="panel">
+        <h2>Wochenplan</h2>
+
+        <form id="week-plan-form" class="form">
+            <label for="week-recipe">Rezept</label>
+            <select id="week-recipe" name="recipeId" required>
+                <option value="">Bitte auswählen</option>
+            </select>
+            <label for="week-day">Wochentag</label>
+            <select id="week-day" name="day" required>
+                <option>Montag</option>
+                <option>Dienstag</option>
+                <option>Mittwoch</option>
+                <option>Donnerstag</option>
+                <option>Freitag</option>
+                <option>Samstag</option>
+                <option>Sonntag</option>
+            </select>
+
+            <label for="week-meal">Mahlzeit</label>
+            <select id="week-meal" name="meal" required>
+                <option>Frühstück</option>
+                <option>Mittag</option>
+                <option>Abend</option>
+            </select>
+
+            <button type="submit">Zum Wochenplan hinzufügen</button>
+        </form>
+
+        <week-plan></week-plan>
+    </section>
+
+    <section class="panel">
+        <h2>Einkaufsliste</h2>
+        <shopping-list></shopping-list>
+    </section>
+</main>
+
+<template id="recipe-ingredient-option-template">
+    <label>
+        <input type="checkbox" name="ingredient">
+        <span class="name"></span>
+        <input type="number" name="amount" min="0.01" step="any"
+               placeholder="Menge">
+    </label>
+</template>
+
+<template id="recipe-item-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .card {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--bg-elev);
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .description {
+            white-space: pre-wrap;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .delete,
+        .edit {
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.55rem 0.9rem;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .delete {
+            color: var(--bg-elev);
+            background: var(--fg);
+        }
+
+        .delete:hover {
+            color: var(--fg);
+            background: var(--danger);
+        }
+
+        .edit {
+            color: var(--fg);
+            background: var(--primary);
+        }
+
+        .edit:hover {
+            filter: brightness(0.95);
+        }
+    </style>
+
+    <article class="card">
+        <h3 class="title"></h3>
+        <p class="details"></p>
+        <p class="description"></p>
+
+        <div class="actions">
+            <button class="edit show-details" type="button">Details</button>
+            <button class="edit edit-recipe" type="button">Bearbeiten</button>
+            <button class="delete" type="button">Löschen</button>
+        </div>
+    </article>
+</template>
+
+<template id="recipe-list-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .empty {
+            color: var(--muted);
+        }
+    </style>
+
+    <div class="list" role="list"></div>
+    <p class="empty">Noch keine Rezepte vorhanden.</p>
+</template>
+
+<template id="ingredient-item-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .card {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--bg-elev);
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .delete {
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.55rem 0.9rem;
+            color: var(--bg-elev);
+            background: var(--fg);
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .delete:hover {
+            color: var(--fg);
+            background: var(--danger);
+        }
+
+        .edit {
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.55rem 0.9rem;
+            color: var(--fg);
+            background: var(--primary);
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .edit:hover {
+            filter: brightness(0.95);
+        }
+    </style>
+
+    <article class="card">
+        <h3 class="name"></h3>
+        <p class="details"></p>
+        <button class="edit" type="button">Bearbeiten</button>
+        <button class="delete" type="button">Löschen</button>
+    </article>
+</template>
+
+<template id="ingredient-list-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .empty {
+            color: var(--muted);
+        }
+    </style>
+
+    <div class="list" role="list"></div>
+    <p class="empty">Noch keine Zutaten vorhanden.</p>
+</template>
+
+<template id="week-recipe-option-template">
+    <option></option>
+</template>
+
+<template id="week-plan-item-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .item {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--bg-elev);
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .delete {
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.55rem 0.9rem;
+            color: var(--bg-elev);
+            background: var(--fg);
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .delete:hover {
+            color: var(--fg);
+            background: var(--danger);
+        }
+    </style>
+
+    <article class="item">
+        <p class="details"></p>
+        <button class="delete" type="button">Aus Wochenplan entfernen</button>
+    </article>
+</template>
+
+<template id="week-plan-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .empty {
+            color: var(--muted);
+        }
+    </style>
+
+    <div class="list" role="list"></div>
+    <p class="empty">Noch keine Rezepte geplant.</p>
+</template>
+
+<template id="shopping-item-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--bg-elev);
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .check {
+            accent-color: var(--primary);
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .checked {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+
+    </style>
+
+    <label class="item">
+        <input class="check" type="checkbox">
+        <span class="name"></span>
+        <span class="amount"></span>
+    </label>
+</template>
+
+<template id="shopping-list-template">
+    <style>
+        :host {
+            display: block;
+        }
+
+        .empty {
+            color: var(--muted);
+        }
+    </style>
+
+    <div class="list" role="list"></div>
+    <p class="empty">Keine Zutaten im Einkaufszettel.</p>
+</template>
+
+<dialog id="recipe-detail-dialog">
+    <form method="dialog">
+        <h2 id="recipe-detail-title"></h2>
+        <p id="recipe-detail-meta"></p>
+        <p id="recipe-detail-description"></p>
+        <h3>Zutaten</h3>
+        <ul id="recipe-detail-ingredients"></ul>
+        <button type="submit">Schließen</button>
+    </form>
+</dialog>
+
+<dialog id="delete-dialog">
+    <form method="dialog">
+        <h2>Löschen bestätigen</h2>
+        <p id="delete-message">Möchtest du diesen Eintrag wirklich löschen?</p>
+
+        <button type="submit" value="cancel">Abbrechen</button>
+        <button type="submit" value="confirm">Löschen</button>
+    </form>
+</dialog>
+
+</body>
+</html>

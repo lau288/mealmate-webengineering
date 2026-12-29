@@ -1,0 +1,341 @@
+@use 'colors' as *;
+@use 'mixins' as *;
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Poppins', Arial, sans-serif;
+}
+
+.app__header {
+  margin: 0 auto 1.5rem;
+  max-width: 1100px;
+}
+
+.app__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.panel {
+  @include card;
+  padding: 1rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.form input,
+.form select,
+.form textarea,
+.form button {
+  font: inherit;
+  padding: 0.6rem;
+}
+
+.form button {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.form__error {
+  color: var(--danger);
+}
+
+@media (min-width: 768px) {
+  body {
+    padding: 1.5rem;
+  }
+
+  .app__layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .app__layout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.app__header {
+  max-width: 1100px;
+  margin: 0 auto 1.5rem;
+
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  p {
+    margin-top: 0;
+    color: var(--muted);
+  }
+}
+
+.app__layout {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.panel {
+  min-width: 0;
+
+  h2 {
+    margin-top: 0;
+  }
+}
+
+.form {
+  label,
+  legend {
+    font-weight: bold;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem;
+    color: var(--fg);
+    background: var(--bg-elev);
+    font: inherit;
+  }
+
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem;
+  }
+
+  button {
+    width: fit-content;
+    border: 0;
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    color: white;
+    background: var(--primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    opacity: 0.85;
+  }
+}
+
+recipe-list,
+ingredient-list,
+week-plan,
+shopping-list {
+  display: block;
+  margin-top: 1rem;
+}
+
+#delete-dialog {
+  width: min(90%, 28rem);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  color: var(--fg);
+  background: var(--bg-elev);
+
+  &::backdrop {
+    background: rgba(17, 24, 39, 0.55);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  button {
+    width: fit-content;
+    border: 0;
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button[value="confirm"] {
+    color: white;
+    background: var(--danger);
+  }
+}
+
+#recipe-ingredient-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(6rem, 8rem);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  input[type="checkbox"] {
+    width: auto;
+  }
+}
+
+.app__header {
+  padding: 1.5rem;
+  color: var(--fg);
+  background: var(--primary);
+  border: 4px solid var(--border);
+  border-radius: 24px;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--fg);
+    font-size: 1.1rem;
+  }
+}
+
+.app__layout {
+  gap: 1.25rem;
+}
+
+.panel {
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--border);
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+}
+
+.form {
+  button {
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    color: var(--fg);
+    background: var(--primary);
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+}
+
+.recipe-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-elev);
+
+  label {
+    margin-top: 0.25rem;
+    font-weight: bold;
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--fg);
+    background: var(--bg-elev);
+    font: inherit;
+  }
+}
+
+#recipe-detail-dialog {
+  width: min(90%, 36rem);
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 1.25rem;
+  color: var(--fg);
+  background: var(--bg-elev);
+  box-shadow: 4px 4px 0 var(--border);
+
+  &::backdrop {
+    background: rgba(23, 23, 23, 0.55);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  button {
+    width: fit-content;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+    color: var(--fg);
+    background: var(--primary);
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0.6rem;
+  }
+
+  .app__header {
+    padding: 1rem;
+  }
+
+  .panel {
+    padding: 0.8rem;
+  }
+
+  #recipe-ingredient-options label {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  #recipe-ingredient-options input[type="number"] {
+    grid-column: 2;
+  }
+}
